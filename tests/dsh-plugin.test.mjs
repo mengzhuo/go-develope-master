@@ -1,11 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { apply, inject, name, DEFAULT_GUIDANCE, DEFAULT_GUIDANCE_SECTION, DEFAULT_GUIDANCE_ORDER } from '../index.js'
-import { explainText, listText, loadGuidelines } from '../modern-go/lib/guidelines-core.mjs'
+import { explainText, listText, loadGuidelines } from '../skills/use-modern-go/lib/guidelines-core.mjs'
+import { loadBundledSkills } from '../src/skills.js'
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const guidelines = loadGuidelines()
@@ -74,8 +75,8 @@ test('apply registers both bundled skills, the default Go prompt section, and th
     assert.equal(skill.resourceBase.kind, 'directory')
     assert.ok(skill.path.endsWith('SKILL.md'))
   }
-  assert.equal(skills[0].resourceBase.path, repoRoot)
-  assert.equal(skills[1].resourceBase.path, join(repoRoot, 'modern-go'))
+  assert.equal(skills[0].resourceBase.path, join(repoRoot, 'skills', 'go-performance'))
+  assert.equal(skills[1].resourceBase.path, join(repoRoot, 'skills', 'use-modern-go'))
   assert.ok(skills[0].content.includes('Go 性能工程'))
   assert.ok(skills[1].content.includes('modern_go_guidelines'))
   assert.equal(tools.length, 1)
@@ -92,6 +93,18 @@ test('apply registers both bundled skills, the default Go prompt section, and th
   assert.equal(skills.length, 0)
   assert.equal(tools.length, 0)
   assert.equal(sections.length, 0)
+})
+
+test('bundled skills are discovered by convention under skills/<name>/SKILL.md', () => {
+  const loaded = loadBundledSkills(join(repoRoot, 'skills'), 'test-provider')
+  assert.deepEqual(loaded.map((skill) => skill.name), ['go-performance', 'use-modern-go'])
+  for (const skill of loaded) {
+    assert.equal(skill.path, join(repoRoot, 'skills', skill.name, 'SKILL.md'))
+    assert.equal(skill.resourceBase.path, join(repoRoot, 'skills', skill.name))
+    assert.equal(skill.provider, 'test-provider')
+    assert.ok(skill.content.startsWith('# '))
+  }
+  assert.ok(loaded[0].content.includes('../use-modern-go/SKILL.md'))
 })
 
 test('modern_go_guidelines list and explain match the library output', async () => {
@@ -137,8 +150,15 @@ test('package manifest, patch, locales, and icon meet the DSH bundle shape', () 
   assert.equal(pkg.exports['./locale/*.json'], './locale/*.json')
   assert.equal(pkg.exports['./icon'], './assets/icon-180.png')
   assert.match(pkg.engines.dsh, /^\^/)
-  for (const entry of ['index.js', 'lib', 'modern-go', 'locale', 'assets', 'cordis.patch.yml']) {
+  for (const entry of ['index.js', 'src', 'skills', 'locale', 'assets', 'cordis.patch.yml']) {
     assert.ok(pkg.files.includes(entry), `files is missing ${entry}`)
+  }
+  for (const required of [
+    'index.js', 'src/skills.js', 'src/default-guidance.js', 'src/modern-go-tool.js',
+    'skills/go-performance/SKILL.md', 'skills/go-performance/references/09-sources.md',
+    'skills/use-modern-go/SKILL.md', 'skills/use-modern-go/guidelines.json',
+  ]) {
+    assert.ok(existsSync(join(repoRoot, required)), `missing ${required}`)
   }
   const patch = readFileSync(join(repoRoot, 'cordis.patch.yml'), 'utf8')
   assert.match(patch, /- insert:/)

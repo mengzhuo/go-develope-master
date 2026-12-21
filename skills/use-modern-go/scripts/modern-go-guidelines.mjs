@@ -17,7 +17,7 @@ const LIST_VERSION_SOURCE_CONFLICT_ERROR = 'list accepts only one Go version sou
 
 function packageVersion() {
   try {
-    return JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version
+    return JSON.parse(readFileSync(new URL('../../../package.json', import.meta.url), 'utf8')).version
   } catch {
     return 'dev'
   }

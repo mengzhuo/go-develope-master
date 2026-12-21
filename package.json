@@ -1,6 +1,6 @@
 {
   "name": "go-develope-master",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Default Go development guidance for DeepSeek Harness: an always-on prompt policy plus go-performance and use-modern-go skills, a modern_go_guidelines tool, and a Node CLI for version-aware modern Go idioms.",
   "license": "MIT",
   "type": "module",
@@ -11,17 +11,15 @@
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./assets/icon-180.png",
-    "./modern-go": "./modern-go/lib/guidelines-core.mjs"
+    "./guidelines": "./skills/use-modern-go/lib/guidelines-core.mjs"
   },
   "files": [
     "index.js",
-    "lib",
-    "modern-go",
+    "src",
+    "skills",
     "locale",
     "assets",
     "cordis.patch.yml",
-    "SKILL.md",
-    "references",
     "README.md",
     "README.zh-CN.md",
     "LICENSE",
@@ -38,7 +36,7 @@
   },
   "scripts": {
     "test": "node scripts/run-tests.mjs",
-    "modern-go": "node modern-go/scripts/modern-go-guidelines.mjs",
+    "modern-go": "node skills/use-modern-go/scripts/modern-go-guidelines.mjs",
     "check:links": "go run ./scripts/check_links.go"
   },
   "keywords": [

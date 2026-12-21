@@ -46,7 +46,7 @@ node scripts/modern-go-guidelines.mjs explain sync_waitgroup_go errors_as_type
 
 ## 与 go-performance 技能的关系
 
-现代惯用法是**写对、写新**的底线；[go-performance](../SKILL.md) 管**要不要优化、怎么测**。
+现代惯用法是**写对、写新**的底线；[go-performance](../go-performance/SKILL.md) 管**要不要优化、怎么测**。
 两者同时适用时：先保证代码符合目标 Go 版本的现代惯用法，再走「基线 → profile → 单点改动 → benchstat → 回退」的性能流程。
 性能优化如果会改变行为，或者和某条 guideline 冲突，先停下来解释取舍，不要默默改成旧写法。
 

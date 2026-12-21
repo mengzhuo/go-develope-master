@@ -15,7 +15,7 @@ import {
   normalizeGuidelineIDs,
   readGoDirective,
   resolveGoVersion,
-} from '../modern-go/lib/guidelines-core.mjs'
+} from '../skills/use-modern-go/lib/guidelines-core.mjs'
 
 const guidelines = loadGuidelines()
 

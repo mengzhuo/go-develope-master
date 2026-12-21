@@ -9,7 +9,7 @@ import {
   listText,
   loadGuidelines,
   resolveGoVersion,
-} from '../modern-go/lib/guidelines-core.mjs'
+} from '../skills/use-modern-go/lib/guidelines-core.mjs'
 
 export const MODERN_GO_TOOL_NAME = 'modern_go_guidelines'
 

@@ -5,9 +5,9 @@ import { closeSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync }
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { listGuidelines, listText, loadGuidelines } from '../modern-go/lib/guidelines-core.mjs'
+import { listGuidelines, listText, loadGuidelines } from '../skills/use-modern-go/lib/guidelines-core.mjs'
 
-const cli = fileURLToPath(new URL('../modern-go/scripts/modern-go-guidelines.mjs', import.meta.url))
+const cli = fileURLToPath(new URL('../skills/use-modern-go/scripts/modern-go-guidelines.mjs', import.meta.url))
 const guidelines = loadGuidelines()
 
 // Capture stdout/stderr through files instead of pipes: pipe-backed child stdio
