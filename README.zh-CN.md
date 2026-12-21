@@ -166,6 +166,37 @@ icon: https://raw.githubusercontent.com/mengzhuo/go-develope-master/main/assets/
 
 每条结论的最低版本在对应章节就地标注。
 
+## 发布到 npm
+
+[.github/workflows/publish-npm.yml](.github/workflows/publish-npm.yml) 会在测试通过后把包发布到公共 npm
+registry（`registry.npmjs.org`，不是 npmmirror）。触发方式：推送 `v*` 版本 tag，或在
+**Actions → Publish to npm → Run workflow** 里填一个已有 tag 名。
+
+tag 必须与 `package.json` 的版本严格一致（`v<version>`）。工作流会先跑 `npm test`，如果该版本已在 npm
+上就跳过，否则执行 `npm publish --access public --provenance`。
+
+认证二选一：
+
+1. **`NPM_TOKEN`（首次发布可用）。** 创建一个有发布权限的 npm access token，加到 GitHub 仓库 secret
+   `NPM_TOKEN`（Settings → Secrets and variables → Actions → New repository secret）。
+2. **npm Trusted Publishing（OIDC；包已存在后推荐）。** 在 npmjs.com 打开包 → Settings →
+   Trusted publishing → GitHub Actions，填 owner `mengzhuo`、repository `go-develope-master`、
+   workflow filename `publish-npm.yml`，environment 留空。这样不再需要 `NPM_TOKEN` secret。
+   npm 的 `npm trust` 文档要求包已经在 npm 上存在才能配置，所以第一次发布仍需要方案 1（或手动
+   `npm publish` 一次）。
+
+加完 secret 后，可以对已经推过的 `v0.3.0` tag 用 **Actions → Publish to npm → Run workflow** 并填
+`v0.3.0` 发布。之后每次发版：改 `package.json`、commit，然后打 tag 并推
+（`git tag -a vX.Y.Z -m ... && git push origin main vX.Y.Z`）。
+
+```sh
+npm view go-develope-master version --registry=https://registry.npmjs.org
+curl -X PUT https://registry.npmmirror.com/go-develope-master/sync   # 镜像同步可能滞后
+```
+
+刚发布的版本要显式写版本号再装：`dsh plugin --profile <name> add go-develope-master@0.3.0`
+（pnpm 可能不会选 24 小时内刚发布的版本）。
+
 ## 贡献约定
 
 - 一条方法 = 一行 = 一个编号。编号只追加：不改号、不复用。

@@ -175,6 +175,38 @@ The repository still needs the `dsh-plugin` GitHub topic set in its repository s
 
 Each chapter states the minimum version inline where it matters.
 
+## Publishing to npm
+
+[.github/workflows/publish-npm.yml](.github/workflows/publish-npm.yml) publishes the package to the public npm
+registry (`registry.npmjs.org`, not the npmmirror registry) after the tests pass. It runs on a pushed version
+tag (`v*`) or from **Actions → Publish to npm → Run workflow** with an existing tag name.
+
+The tag must match `package.json` exactly (`v<version>`). The workflow runs `npm test`, skips when that
+version is already on npm, and then runs `npm publish --access public --provenance`.
+
+Authentication uses either:
+
+1. **`NPM_TOKEN` (works for the first release).** Create an npm access token with publish rights and add
+   it as the GitHub repository secret `NPM_TOKEN` (Settings → Secrets and variables → Actions →
+   New repository secret).
+2. **npm Trusted Publishing (OIDC; recommended once the package exists).** On npmjs.com open the package →
+   Settings → Trusted publishing → GitHub Actions, then enter owner `mengzhuo`, repository
+   `go-develope-master`, workflow filename `publish-npm.yml`, and no environment. No `NPM_TOKEN` secret
+   is then needed. npm's `npm trust` documentation requires the package to exist before this can be
+   configured, so the first release needs option 1 (or one manual `npm publish`).
+
+After adding the secret, publish the already-pushed `v0.3.0` tag with **Actions → Publish to npm → Run
+workflow** and input `v0.3.0`. For the next release: bump `package.json`, commit, then tag and push
+(`git tag -a vX.Y.Z -m ... && git push origin main vX.Y.Z`).
+
+```sh
+npm view go-develope-master version --registry=https://registry.npmjs.org
+curl -X PUT https://registry.npmmirror.com/go-develope-master/sync   # mirror sync can lag
+```
+
+When trying a just-published version, name it explicitly: `dsh plugin --profile <name> add
+go-develope-master@0.3.0` (pnpm may otherwise ignore versions less than 24 hours old).
+
 ## Contributing
 
 - One method = one row = one ID. IDs are append-only; never renumber, never reuse.
