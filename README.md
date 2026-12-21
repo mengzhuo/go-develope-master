@@ -186,18 +186,19 @@ version is already on npm, and then runs `npm publish --access public --provenan
 
 Authentication uses either:
 
-1. **`NPM_TOKEN` (works for the first release).** Create an npm access token with publish rights and add
-   it as the GitHub repository secret `NPM_TOKEN` (Settings → Secrets and variables → Actions →
-   New repository secret).
-2. **npm Trusted Publishing (OIDC; recommended once the package exists).** On npmjs.com open the package →
-   Settings → Trusted publishing → GitHub Actions, then enter owner `mengzhuo`, repository
-   `go-develope-master`, workflow filename `publish-npm.yml`, and no environment. No `NPM_TOKEN` secret
-   is then needed. npm's `npm trust` documentation requires the package to exist before this can be
-   configured, so the first release needs option 1 (or one manual `npm publish`).
+1. **npm Trusted Publishing (OIDC, the default).** On npmjs.com open the package → Settings →
+   Trusted publishing → GitHub Actions: owner `mengzhuo`, repository `go-develope-master`, workflow
+   filename `publish-npm.yml`, no environment, and allow direct `npm publish` (new trusted publishers
+   default to stage-publish only). The workflow obtains a short-lived token through `id-token: write`;
+   no secret is needed.
+2. **`NPM_TOKEN` (bootstrap or fallback).** A package must exist before a trusted publisher can be
+   configured, so the first publish is manual or uses an npm access token stored as the GitHub
+   repository secret `NPM_TOKEN` (Settings → Secrets and variables → Actions → New repository secret).
 
-After adding the secret, publish the already-pushed `v0.3.0` tag with **Actions → Publish to npm → Run
-workflow** and input `v0.3.0`. For the next release: bump `package.json`, commit, then tag and push
-(`git tag -a vX.Y.Z -m ... && git push origin main vX.Y.Z`).
+Release `0.3.0` was the one-time manual bootstrap; `0.3.1` is the first release published by CI through
+OIDC. For each release: bump `package.json`, commit, then tag and push (`git tag -a vX.Y.Z -m ... &&
+git push origin main vX.Y.Z`). A tag can also be re-run from **Actions → Publish to npm → Run
+workflow**.
 
 ```sh
 npm view go-develope-master version --registry=https://registry.npmjs.org
@@ -205,7 +206,7 @@ curl -X PUT https://registry.npmmirror.com/go-develope-master/sync   # mirror sy
 ```
 
 When trying a just-published version, name it explicitly: `dsh plugin --profile <name> add
-go-develope-master@0.3.0` (pnpm may otherwise ignore versions less than 24 hours old).
+go-develope-master@0.3.1` (pnpm may otherwise ignore versions less than 24 hours old).
 
 ## Contributing
 

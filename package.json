@@ -1,6 +1,6 @@
 {
   "name": "go-develope-master",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Default Go development guidance for DeepSeek Harness: an always-on prompt policy plus go-performance and use-modern-go skills, a modern_go_guidelines tool, and a Node CLI for version-aware modern Go idioms.",
   "license": "MIT",
   "type": "module",
