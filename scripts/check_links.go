@@ -13,6 +13,30 @@ import (
 
 var linkRe = regexp.MustCompile(`\]\(([^)]+)\)`)
 var headingRe = regexp.MustCompile(`(?m)^#{1,6}\s+(.*)$`)
+var inlineCodeRe = regexp.MustCompile("`[^`\\n]*`")
+
+// stripCode removes fenced code blocks and inline code spans so that Go
+// signatures such as fn[T](x) are not mistaken for Markdown links.
+func stripCode(text string) string {
+	lines := strings.Split(text, "\n")
+	var b strings.Builder
+	inFence := false
+	for _, line := range lines {
+		trimmed := strings.TrimSpace(line)
+		if strings.HasPrefix(trimmed, "```") || strings.HasPrefix(trimmed, "~~~") {
+			inFence = !inFence
+			b.WriteString("\n")
+			continue
+		}
+		if inFence {
+			b.WriteString("\n")
+			continue
+		}
+		b.WriteString(inlineCodeRe.ReplaceAllString(line, ""))
+		b.WriteString("\n")
+	}
+	return b.String()
+}
 
 func main() {
 	root := "."
@@ -59,7 +83,7 @@ func main() {
 	bad := 0
 	for _, f := range files {
 		rel, _ := filepath.Rel(root, f)
-		for _, m := range linkRe.FindAllStringSubmatch(text[f], -1) {
+		for _, m := range linkRe.FindAllStringSubmatch(stripCode(text[f]), -1) {
 			target := strings.TrimSpace(m[1])
 			target = strings.SplitN(target, " \"", 2)[0] // strip optional title
 			if target == "" || strings.HasPrefix(target, "http://") ||

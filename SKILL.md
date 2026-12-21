@@ -7,10 +7,13 @@ description: "编写高效 Go 代码与性能调优：剖析、内存/GC、数�
 
 把 Go 官方文档与社区公认实践中的优化方法按类别整理成可执行步骤。基线是 Go 1.24+，凡是只在 1.25/1.26/1.27 成立的结论都会就地标注；当前稳定版为 Go 1.27（2026-08），使用前在目标版本复测。
 
+配套的 **use-modern-go** 技能（[`modern-go/SKILL.md`](modern-go/SKILL.md)）吸收了 JetBrains `go-modern-guidelines` 的版本感知能力：按 `go.mod`/`go.work` 解析目标 Go 版本，再用 `list` / `explain` 查出该版本可用的现代惯用法（54 条，Go 1.0–1.27）。写 Go 代码之前先过一遍；本技能负责性能，现代惯用法负责写法正确与不过时。本仓库同时是 DSH 插件（`package.json` 的 `dsh.bundle`），安装后还会注册 `modern_go_guidelines` 工具与常驻系统提示：Go 任务默认先查现代惯用法，性能工作走测量流程，无需点名技能。
+
 ## 先读这里：按问题找方法
 
 | 你现在的问题 | 打开 |
 |---|---|
+| 写/改 Go 之前，目标 Go 版本支持哪些现代惯用法 | `modern-go/SKILL.md`（或 `modern_go_guidelines` 工具） |
 | 不知道该不该优化、先做什么、何时停 | `references/00-workflow.md` |
 | 怎么测、看哪个 profile、结果是否可信 | `references/01-profiling.md` |
 | 分配多、GC 高、内存只涨不降 | `references/02-memory-gc.md` |
@@ -29,6 +32,17 @@ description: "编写高效 Go 代码与性能调优：剖析、内存/GC、数�
 1. **先问"要不要做"**：删除/缓存/异步/批量 > 算法与数据结构 > 常数因子。
 2. **不测量不优化**：基线 benchmark 或生产 profile，加上 benchstat 显著性判定。
 3. **标准库优先**：stdlib → `golang.org/x` → 第三方；每个依赖都是长期负债。
+
+## 写 Go 之前：现代惯用法
+
+[`modern-go/SKILL.md`](modern-go/SKILL.md) 是 `use-modern-go` 技能：
+
+- **先查版本再查清单**：`list` 会从你给的 Go 文件（或项目目录）向上找 `go.mod` / `go.work`，解析目标 Go 版本；也可以用 `goVersion` 显式指定。
+- **读完整清单**：条目按版本从新到旧排列，只读前几行会漏掉旧版本仍然适用的规则。
+- **要细节再 `explain`**：只对 `list` 返回的 ID 要 before/after 示例和边界条件。
+- **适用就照做**：只有会编译不过、会改变行为或明显与所改代码无关时才跳过。
+
+DSH 里用 `modern_go_guidelines` 工具（`action: "list"` / `"explain"`）；其他宿主在 `modern-go/` 目录下运行 `node scripts/modern-go-guidelines.mjs list path/to/file.go`。清单与解释的版本解析规则和输出格式与上游 JetBrains CLI 一致，数据见 [`modern-go/guidelines.json`](modern-go/guidelines.json)。
 
 ## 10 分钟工作流
 
@@ -117,7 +131,9 @@ description: "编写高效 Go 代码与性能调优：剖析、内存/GC、数�
 
 每条优化方法都有编号（`W/P/M/D/C/I/K/L/R/G` 前缀）和至少一个参考链接，集中在 `references/11-method-index.md`。库实践类方法已按主题并入 03/04/05，不单独按库名成文。引用具体方法时优先附上编号与链接，便于其他 skill 追溯与学习。
 
-两条方法看似矛盾时（如"标准库优先"与"某库更快"、"自动 GOMAXPROCS"与"手动按核分片"），先看 `references/00-workflow.md` 第 9 节「冲突与取舍」，按裁决规则执行。
+两条方法看似矛盾时（如"标准库优先"与"某库更快"、"自动 GOMAXPROCS"与"手动按核分片"），先看 `references/00-workflow.md` 第 9 节「冲突与取舍」，按裁决规则执行。与 `use-modern-go` 的取舍见 [`modern-go/SKILL.md`](modern-go/SKILL.md)：先保证符合目标 Go 版本的现代惯用法，再走测量驱动的性能流程。
+
+`modern-go/` 的 guideline 数据与规则来自 JetBrains/go-modern-guidelines（Apache-2.0），出处、上游 commit 与改动见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
 
 ## 交付约定
 

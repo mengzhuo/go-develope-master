@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "go-develope-master",
+    "description": "Default Go development guidance: an always-on system-prompt policy makes the model consult modern_go_guidelines before editing Go code and use go-performance for performance work. Also registers the go-performance and use-modern-go skills and the modern_go_guidelines tool (list or explain modern Go idioms for the Go version in go.mod/go.work or an explicit version). A bundled Node CLI provides the same lookup without the tool; no network access is needed."
+  }
+}

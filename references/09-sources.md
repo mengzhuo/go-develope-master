@@ -15,6 +15,15 @@
 | Go Modules 参考 | https://go.dev/ref/mod |
 | Go 官方风格指南（Google） | https://google.github.io/styleguide/go/ |
 
+## 现代 Go 惯用法（use-modern-go）
+
+| 资源 | 说明 | 链接 |
+|---|---|---|
+| JetBrains/go-modern-guidelines | 54 条版本感知现代 Go 惯用法的数据源与上游 CLI（Apache-2.0） | https://github.com/JetBrains/go-modern-guidelines |
+| 本仓库数据副本 | id、最低 Go 版本、impact、modernizer、details 与前后示例 | [../modern-go/guidelines.json](../modern-go/guidelines.json) |
+| 人读说明 | 上游生成的 Modern Go Guidelines Explained | [../modern-go/FEATURES.md](../modern-go/FEATURES.md) |
+| 出处与改动 | 上游 commit、移植范围与许可证 | [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) |
+
 ## 官方：性能与诊断
 
 | 主题 | 链接 |

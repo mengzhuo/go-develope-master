@@ -1,0 +1,6 @@
+# go-develope-master: host-only DSH bundle patch.
+# The skill rows are registered by ./index.js on ctx.skills; the
+# modern_go_guidelines tool joins when the profile provides ctx.tools.
+- insert:
+    - id: go-develope-master
+      name: 'go-develope-master'

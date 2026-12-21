@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "go-develope-master",
+    "description": "默认的 Go 开发指引：系统提示策略让模型在改 Go 代码前自动查询 modern_go_guidelines，性能工作走 go-performance。同时注册 go-performance 与 use-modern-go 技能，以及 modern_go_guidelines 工具（按 go.mod/go.work 或指定版本 list/explain 现代 Go 惯用法）。内置同功能的 Node CLI，无需联网。"
+  }
+}
